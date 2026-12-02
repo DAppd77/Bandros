@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bandros — Pemesanan Tiket Bus Wisata Kota Bandung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+       GLOBAL TOP NAVBAR (Desktop & Mobile Header)
+       ========================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="nav-container">
+      <a href="#beranda" class="nav-brand" data-nav-view="beranda">
+        <div class="brand-logo">
+          <img src="assets/bus-icon.svg" alt="Logo Bandros" class="brand-icon">
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BANDROS</span>
+          <span class="brand-subtitle">Bandung Tour on Bus</span>
+        </div>
+      </a>
+
+      <nav class="nav-links segmented-control" id="desktop-nav-links" style="--tab-count: 4; --active-idx: 0;" aria-label="Navigasi Utama">
+        <span class="tab-slider-bg" aria-hidden="true"></span>
+        <a href="#beranda" class="nav-link segmented-btn active" data-nav-view="beranda" data-idx="0">Beranda</a>
+        <a href="#rute" class="nav-link segmented-btn" data-nav-view="rute" data-idx="1">Jadwal &amp; Rute</a>
+        <a href="#tiket" class="nav-link segmented-btn" data-nav-view="tiket" data-idx="2">
+          <span>Tiket Saya</span>
+          <span class="nav-badge-count" id="nav-ticket-badge">0</span>
+        </a>
+        <a href="#promo" class="nav-link segmented-btn" data-nav-view="promo" data-idx="3">Promo &amp; Tarif</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="view-switcher segmented-control" id="view-switcher" style="--tab-count: 2; --active-idx: 0;" title="Pratinjau tata letak Desktop vs Mobile">
+          <span class="tab-slider-bg" aria-hidden="true"></span>
+          <button id="btn-mode-desktop" class="switch-btn segmented-btn active" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Desktop</span>
+          </button>
+          <button id="btn-mode-mobile" class="switch-btn segmented-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Mobile</span>
+          </button>
+        </div>
+
+        <button class="icon-action-btn btn-outlined" id="btn-share-app" type="button" aria-label="Bagikan tautan Bandros" title="Bagikan jadwal Bandros">
+          <img src="assets/share.svg" alt="" class="share-svg-icon">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN APPLICATION SHELL
+       ========================================================================== -->
+  <div class="app-shell" id="app-shell">
+    <main class="main-content" id="main-content">
+
+      <!-- ====================================================================
+           VIEW 1: BERANDA (Pemesanan Tiket & Alur Checkout)
+           ==================================================================== -->
+      <section class="page-view active" id="view-beranda" aria-label="Pemesanan Tiket Bandros">
+
+        <!-- Checkout Stepper Bar -->
+        <div class="stepper-bar">
+          <div class="stepper-inner">
+            <button class="step-node active" id="step-node-1" type="button" data-goto-step="1">
+              <span class="step-num">1</span>
+              <span class="step-info">
+                <span class="step-title">Pilih Jadwal</span>
+                <span class="step-sub">Halte &amp; Kuota</span>
+              </span>
+            </button>
+            <div class="step-connector" id="step-conn-1"></div>
+            <button class="step-node" id="step-node-2" type="button" data-goto-step="2">
+              <span class="step-num">2</span>
+              <span class="step-info">
+                <span class="step-title">Data Pemesan</span>
+                <span class="step-sub">Kontak &amp; Penumpang</span>
+              </span>
+            </button>
+            <div class="step-connector" id="step-conn-2"></div>
+            <button class="step-node" id="step-node-3" type="button" data-goto-step="3">
+              <span class="step-num">3</span>
+              <span class="step-info">
+                <span class="step-title">Pembayaran</span>
+                <span class="step-sub">QRIS, E-Wallet &amp; VA</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             STEP 1: CARI & PILIH JADWAL KEBERANGKATAN
+             ================================================================ -->
+        <div class="booking-step active" id="booking-step-1">
+
+          <!-- Hero Banner -->
+          <section class="hero-banner">
+            <div class="container">
+              <div class="hero-grid">
+                <div class="hero-info">
+                  <div class="hero-badge-row">
+                    <span class="hero-pill">RESMI WISATA KOTA BANDUNG</span>
+                    <span class="hero-pill secondary" id="hero-ops-hours">Operasional: 08.00 – 16.00 WIB</span>
+                  </div>
+                  <h1 class="hero-title">Pesan Tiket Bus Wisata Bandros</h1>
+                  <p class="hero-desc">Jelajahi ikon sejarah, taman tematik, dan kuliner Kota Bandung dengan bus terbuka klasik. Pilih tanggal dan jam keberangkatan dari Halte Alun-Alun Bandung sesuai sisa kuota real-time.</p>
+                  <div class="hero-meta-row">
+                    <div class="hero-meta-chip">
+                      <span class="star-gold">★</span>
+                      <strong>4,8</strong>
+                      <span>(3.120 wisatawan)</span>
+                    </div>
+                    <div class="hero-meta-chip">
+                      <img src="assets/pin-location.svg" alt="" class="invert-icon">
+                      <span>Halte Keberangkatan: Alun-Alun Bandung</span>
+                    </div>
+                    <div class="hero-meta-chip">
+                      <span>Kapasitas 20 Kursi / Bus</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hero-bus-card">
+                  <img src="assets/bus-illustration.svg" alt="Ilustrasi Bus Bandros" class="hero-bus-img">
+                  <div class="hero-fare-summary">
+                    <span>Single Trip <strong>Rp20.000</strong> / orang</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Promo Strip (Hidden while coupon UI is disabled; logic preserved) -->
+              <div class="promo-alert-strip" id="hero-promo-strip" style="display: none;">
+                <div class="promo-alert-left">
+                  <img src="assets/promo-ticket.svg" alt="" class="promo-icon">
+                  <span>Gunakan kode <strong>BANDROS10</strong> (Diskon 10%) atau <strong>WISATABDG</strong> (Potongan Rp5.000 min. 2 tiket).</span>
+                </div>
+                <button class="btn-outlined" id="btn-hero-view-promo" type="button">Lihat Semua Promo</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Search & Filter Control Panel -->
+          <div class="container booking-workspace-wrap">
+            <div class="search-panel-card">
+              <div class="search-panel-top">
+                <div class="panel-heading-group">
+                  <h2 class="section-title">1. Atur Tanggal &amp; Filter Perjalanan</h2>
+                  <p class="section-sub">Akhir pekan (Sabtu–Minggu) tersedia sesi tambahan Bandros Malam hingga 19.00 WIB</p>
+                </div>
+                <div class="ticket-type-badge" aria-label="Tipe Tiket Bandros">
+                  <span>Single Trip</span>
+                  <strong>Rp20rb</strong>
+                </div>
+              </div>
+
+              <!-- Dynamic Date Selector (Generated by JS) -->
+              <div class="date-strip" id="date-strip" role="listbox" aria-label="Pilih Tanggal Keberangkatan"></div>
+
+              <!-- Halte & Passenger Filters -->
+              <div class="filter-controls-grid">
+                <div class="control-group">
+                  <label for="filter-shelter" class="control-label">Halte Keberangkatan</label>
+                  <select id="filter-shelter" class="control-select">
+                    <option value="alun-alun">Alun-Alun Bandung (Jl. Dalem Kaum)</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label class="control-label">Jumlah Penumpang</label>
+                  <div class="qty-stepper-inline">
+                    <button type="button" class="stepper-btn btn-outlined" id="qty-minus" aria-label="Kurangi penumpang">-</button>
+                    <span class="stepper-value" id="qty-display">1</span>
+                    <button type="button" class="stepper-btn btn-outlined" id="qty-plus" aria-label="Tambah penumpang">+</button>
+                    <span class="stepper-unit">Orang</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2-Column Booking Grid (Schedule List + Sticky Order Summary) -->
+            <div class="booking-columns">
+
+              <!-- Left Column: Toolbar + Schedule Cards -->
+              <div class="schedules-column">
+                <div class="schedule-toolbar">
+                  <div class="search-input-wrap">
+                    <img src="assets/search.svg" alt="" class="search-icon">
+                    <input type="text" id="schedule-search-input" placeholder="Cari rute, jalan, atau landmark (mis. Braga, Gedung Sate)..." aria-label="Cari jadwal atau landmark">
+                  </div>
+
+                  <div class="time-filter-pills segmented-control" id="time-filter-pills" role="tablist" aria-label="Filter Sesi Waktu" style="--tab-count: 4; --active-idx: 0;">
+                    <span class="tab-slider-bg" aria-hidden="true"></span>
+                    <button type="button" class="time-chip segmented-btn active" role="tab" aria-selected="true" data-time="all" data-idx="0">Semua</button>
+                    <button type="button" class="time-chip segmented-btn" role="tab" aria-selected="false" data-time="pagi" data-idx="1">Pagi (08–11)</button>
+                    <button type="button" class="time-chip segmented-btn" role="tab" aria-selected="false" data-time="siang" data-idx="2">Siang (12–15)</button>
+                    <button type="button" class="time-chip segmented-btn" role="tab" aria-selected="false" data-time="sore" data-idx="3">Malam (16–19)</button>
+                  </div>
+
+                  <div class="sort-row">
+                    <span class="result-count" id="schedule-result-count">0 jadwal ditemukan</span>
+                    <select id="schedule-sort" class="sort-select" aria-label="Urutkan jadwal">
+                      <option value="time-asc">Jam Terawal</option>
+                      <option value="time-desc">Jam Terakhir</option>
+                      <option value="quota-desc">Kuota Terbanyak</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Dynamic Schedule Cards Container -->
+                <div class="schedule-list" id="schedule-list"></div>
+              </div>
+
+              <!-- Right Column: Sticky Order Summary -->
+              <aside class="summary-column" aria-label="Ringkasan Pesanan">
+                <div class="summary-card sticky-card" id="desktop-summary-card">
+                  <div class="summary-card-header">
+                    <span class="summary-tag">RINGKASAN PESANAN</span>
+                    <h3 class="summary-heading">Detail Perjalanan Anda</h3>
+                  </div>
+
+                  <div id="summary-selected-body">
+                    <div class="summary-route-box" id="summary-route-box">
+                      <!-- Populated dynamically by JS -->
+                    </div>
+
+                    <!-- Promo Code Box (Hidden while coupon UI is disabled; logic preserved) -->
+                    <div class="promo-input-section" id="promo-input-section" style="display: none;">
+                      <label for="promo-code-input" class="promo-input-label">Punya Kode Promo?</label>
+                      <div class="promo-input-row">
+                        <input type="text" id="promo-code-input" placeholder="Contoh: BANDROS10" maxlength="20" autocomplete="off">
+                        <button type="button" id="btn-apply-promo" class="btn-apply-promo btn-outlined">Pakai</button>
+                      </div>
+                      <p class="promo-feedback" id="promo-feedback"></p>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="price-breakdown">
+                      <div class="price-row">
+                        <span id="sum-ticket-label">Tiket Single Trip (1x)</span>
+                        <strong id="sum-subtotal">Rp20.000</strong>
+                      </div>
+                      <div class="price-row discount-row" id="sum-discount-row" style="display: none;">
+                        <span id="sum-discount-label">Diskon Promo</span>
+                        <strong id="sum-discount-val">-Rp0</strong>
+                      </div>
+                      <div class="price-row">
+                        <span>Biaya Layanan &amp; Asuransi</span>
+                        <strong id="sum-service-fee">Rp2.500</strong>
+                      </div>
+                      <div class="price-divider"></div>
+                      <div class="price-row total-row">
+                        <span>Total Pembayaran</span>
+                        <strong class="total-highlight" id="sum-total">Rp22.500</strong>
+                      </div>
+                    </div>
+
+                    <p class="inline-action-error" id="step1-action-error" role="alert"></p>
+
+                    <button type="button" class="btn-primary-cta" id="btn-to-passenger-step">
+                      <span>Lanjut Isi Data Pemesan</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </aside>
+
+            </div>
+          </div>
+
+          <!-- Mobile Sticky Booking Bar (Shown on Mobile above bottom nav) -->
+          <div class="mobile-sticky-cta" id="mobile-sticky-cta">
+            <div class="mobile-cta-info">
+              <span class="mobile-cta-route" id="m-cta-route">Pilih Jadwal Bandros</span>
+              <strong class="mobile-cta-price" id="m-cta-price">Rp22.500</strong>
+            </div>
+            <button type="button" class="btn-primary-cta btn-mobile-proceed" id="btn-mobile-proceed">
+              <span>Pesan Tiket</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             STEP 2: FORM DATA PEMESAN
+             ================================================================ -->
+        <div class="booking-step" id="booking-step-2">
+          <div class="container checkout-container">
+            <div class="step-back-bar">
+              <button type="button" class="btn-text btn-back-step" id="btn-back-to-step1">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Kembali Pilih Jadwal</span>
+              </button>
+              <span class="step-badge-pill">Langkah 2 dari 3 &bull; Data Pemesan</span>
+            </div>
+
+            <div class="checkout-grid">
+              <div class="checkout-main-card">
+                <h2 class="checkout-title">Data Pemesan &amp; Kontak E-Ticket</h2>
+                <p class="checkout-subtitle">E-Ticket digital dan kode QR boarding akan diterbitkan atas nama pemesan di bawah ini.</p>
+
+                <form id="passenger-form" novalidate>
+                  <div class="form-field">
+                    <label for="input-fullname">Nama Lengkap Pemesan <span class="req">*</span></label>
+                    <input type="text" id="input-fullname" name="fullname" placeholder="Contoh: Raka Pratama" autocomplete="name" required>
+                    <span class="field-error" id="err-fullname" aria-live="polite"></span>
+                  </div>
+
+                  <div class="form-row-2">
+                    <div class="form-field">
+                      <label for="input-phone">Nomor WhatsApp / HP <span class="req">*</span></label>
+                      <input type="tel" id="input-phone" name="phone" placeholder="081234567890" autocomplete="tel" required>
+                      <span class="field-hint">Format aktif Indonesia (08xx / +628xx)</span>
+                      <span class="field-error" id="err-phone" aria-live="polite"></span>
+                    </div>
+
+                    <div class="form-field">
+                      <label for="input-email">Alamat Email <span class="req">*</span></label>
+                      <input type="email" id="input-email" name="email" placeholder="nama@email.com" autocomplete="email" required>
+                      <span class="field-hint">Salinan E-Ticket dikirim ke email ini</span>
+                      <span class="field-error" id="err-email" aria-live="polite"></span>
+                    </div>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="input-notes">Catatan Perjalanan (Opsional)</label>
+                    <input type="text" id="input-notes" name="notes" placeholder="Misal: Membawa anak balita, kursi prioritas lansia, atau rombongan">
+                  </div>
+
+                  <div class="boarding-notice-box">
+                    <img src="assets/lock-shield.svg" alt="" class="notice-icon">
+                    <div>
+                      <strong>Info Check-in Halte Bandros:</strong>
+                      <p>Harap tiba di halte keberangkatan minimal <strong>15 menit sebelum jadwal</strong> dan tunjukkan QR Code E-Ticket kepada petugas loket Bandros.</p>
+                    </div>
+                  </div>
+
+                  <div class="form-submit-row mobile-thumb-bar">
+                    <button type="submit" class="btn-primary-cta" id="btn-submit-passenger">
+                      <span>Lanjut ke Pembayaran</span>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <aside class="checkout-side-card" id="step2-summary-sidebar">
+                <!-- Populated dynamically by JS -->
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             STEP 3: SIMULASI PEMBAYARAN PENUH
+             ================================================================ -->
+        <div class="booking-step" id="booking-step-3">
+          <div class="container checkout-container">
+            <div class="step-back-bar">
+              <button type="button" class="btn-text btn-back-step" id="btn-back-to-step2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Ubah Data Pemesan</span>
+              </button>
+              <div class="countdown-pill" id="payment-countdown-pill">
+                <img src="assets/clock.svg" alt="" class="clock-svg">
+                <span>Selesaikan dalam</span>
+                <strong id="payment-timer-display">10 : 00</strong>
+              </div>
+            </div>
+
+            <div class="checkout-grid">
+              <div class="checkout-main-card">
+                <h2 class="checkout-title">Pilih Metode Pembayaran</h2>
+                <p class="checkout-subtitle">Pilih metode pembayaran nontunai resmi dan ikuti instruksi untuk menerbitkan E-Ticket Anda.</p>
+
+                <!-- Payment Method Accordions -->
+                <div class="pay-methods-list" id="pay-methods-list">
+
+                  <!-- Option 1: QRIS -->
+                  <div class="pay-method-option selected" data-pay-method="qris">
+                    <button type="button" class="pay-option-head" aria-expanded="true">
+                      <span class="pay-option-left">
+                        <span class="pay-badge qris">
+                          <img src="assets/qris-icon.svg" alt="QRIS">
+                          <span>QRIS</span>
+                        </span>
+                        <span class="pay-option-texts">
+                          <strong>QRIS (Semua Bank &amp; E-Wallet)</strong>
+                          <span>Scan instan via BCA, Mandiri, BRI, GoPay, OVO, DANA, ShopeePay</span>
+                        </span>
+                      </span>
+                      <span class="pay-radio-dot" aria-hidden="true"></span>
+                    </button>
+                    <div class="pay-option-body" id="pay-body-qris">
+                      <div class="pay-option-body-inner">
+                        <div class="qris-instruction-panel">
+                          <div class="qris-qr-preview" id="checkout-qris-svg"></div>
+                          <div class="qris-details">
+                            <span class="merchant-tag">MERCHANT RESMI UPT BANDROS</span>
+                            <strong>BANDROS DISHUB KOTA BANDUNG</strong>
+                            <p>NMID: ID1020083948291</p>
+                            <div class="pay-amount-highlight">
+                              <span>Nominal Transfer:</span>
+                              <strong class="js-pay-total-text">Rp22.500</strong>
+                            </div>
+                            <ol class="pay-steps-ol">
+                              <li>Buka aplikasi mobile banking atau e-wallet pilihan Anda.</li>
+                              <li>Pilih menu <strong>Scan QRIS</strong> dan arahkan ke kode di samping.</li>
+                              <li>Periksa nominal dan tekan <strong>Konfirmasi Pembayaran</strong> di bawah.</li>
+                            </ol>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Option 2: E-Wallet -->
+                  <div class="pay-method-option" data-pay-method="ewallet">
+                    <button type="button" class="pay-option-head" aria-expanded="false">
+                      <span class="pay-option-left">
+                        <span class="pay-badge ewallet">
+                          <img src="assets/dana-wallet.svg" alt="E-Wallet">
+                          <span>DOMPET</span>
+                        </span>
+                        <span class="pay-option-texts">
+                          <strong>E-Wallet (GoPay / OVO / DANA)</strong>
+                          <span>Pembayaran instan langsung terhubung dengan dompet digital</span>
+                        </span>
+                      </span>
+                      <span class="pay-radio-dot" aria-hidden="true"></span>
+                    </button>
+                    <div class="pay-option-body" id="pay-body-ewallet">
+                      <div class="pay-option-body-inner">
+                        <div class="subprovider-pills segmented-control" id="ewallet-providers" style="--tab-count: 3; --active-idx: 0;">
+                          <span class="tab-slider-bg" aria-hidden="true"></span>
+                          <button type="button" class="subprovider-btn segmented-btn active" data-provider="GoPay" data-idx="0">GoPay</button>
+                          <button type="button" class="subprovider-btn segmented-btn" data-provider="OVO" data-idx="1">OVO</button>
+                          <button type="button" class="subprovider-btn segmented-btn" data-provider="DANA" data-idx="2">DANA</button>
+                        </div>
+                        <div class="va-code-box">
+                          <div>
+                            <span class="va-label">Nomor Tujuan / ID Pembayaran (<strong id="ewallet-provider-name">GoPay</strong>)</span>
+                            <div class="va-number-row">
+                              <code id="ewallet-pay-code">0811-2233-9080</code>
+                              <button type="button" class="btn-text btn-copy-code" data-copy-target="ewallet-pay-code">Salin</button>
+                            </div>
+                          </div>
+                          <div class="pay-amount-highlight">
+                            <span>Total Tagihan:</span>
+                            <strong class="js-pay-total-text">Rp22.500</strong>
+                          </div>
+                        </div>
+                        <ol class="pay-steps-ol">
+                          <li>Buka aplikasi <strong class="js-ewallet-name">GoPay</strong> dan pastikan saldo mencukupi.</li>
+                          <li>Pilih transfer/bayar ke merchant <strong>Bandros Bandung</strong> atau nomor tertera.</li>
+                          <li>Setelah transaksi berhasil di aplikasi, klik <strong>Konfirmasi Pembayaran</strong>.</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Option 3: Virtual Account -->
+                  <div class="pay-method-option" data-pay-method="va">
+                    <button type="button" class="pay-option-head" aria-expanded="false">
+                      <span class="pay-option-left">
+                        <span class="pay-badge bank">
+                          <span>VA</span>
+                        </span>
+                        <span class="pay-option-texts">
+                          <strong>Transfer Virtual Account (Bank)</strong>
+                          <span>Verifikasi otomatis via BCA VA, Mandiri VA, BNI VA, atau BRI VA</span>
+                        </span>
+                      </span>
+                      <span class="pay-radio-dot" aria-hidden="true"></span>
+                    </button>
+                    <div class="pay-option-body" id="pay-body-va">
+                      <div class="pay-option-body-inner">
+                        <div class="subprovider-pills segmented-control" id="va-providers" style="--tab-count: 4; --active-idx: 0;">
+                          <span class="tab-slider-bg" aria-hidden="true"></span>
+                          <button type="button" class="subprovider-btn segmented-btn active" data-provider="BCA VA" data-va-prefix="88019" data-idx="0">BCA VA</button>
+                          <button type="button" class="subprovider-btn segmented-btn" data-provider="Mandiri VA" data-va-prefix="89022" data-idx="1">Mandiri VA</button>
+                          <button type="button" class="subprovider-btn segmented-btn" data-provider="BNI VA" data-va-prefix="88104" data-idx="2">BNI VA</button>
+                          <button type="button" class="subprovider-btn segmented-btn" data-provider="BRI VA" data-va-prefix="88811" data-idx="3">BRI VA</button>
+                        </div>
+                        <div class="va-code-box">
+                          <div>
+                            <span class="va-label">Nomor Virtual Account (<strong id="va-bank-name">BCA VA</strong>)</span>
+                            <div class="va-number-row">
+                              <code id="va-number-display">88019 0812 3456 789</code>
+                              <button type="button" class="btn-text btn-copy-code" data-copy-target="va-number-display">Salin No. VA</button>
+                            </div>
+                          </div>
+                          <div class="pay-amount-highlight">
+                            <span>Nominal Pasti:</span>
+                            <strong class="js-pay-total-text">Rp22.500</strong>
+                          </div>
+                        </div>
+                        <ol class="pay-steps-ol">
+                          <li>Masuk ke m-Banking atau ATM <strong class="js-va-name">BCA VA</strong> &rarr; menu <strong>Virtual Account</strong>.</li>
+                          <li>Masukkan Nomor Virtual Account di atas dan pastikan nama penerima <strong>TIKET BANDROS</strong>.</li>
+                          <li>Selesaikan transfer lalu tekan tombol <strong>Konfirmasi Pembayaran</strong>.</li>
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Expired Notice (hidden unless timer hits 0) -->
+                <div class="expired-warning-box" id="payment-expired-box" style="display: none;">
+                  <strong>Waktu Pembayaran Habis!</strong>
+                  <p>Batas waktu reservasi kursi telah berakhir. Silakan ulangi pemilihan jadwal untuk mengamankan kuota kembali.</p>
+                  <button type="button" class="btn-outlined btn-reset-order" id="btn-restart-expired">Buat Pesanan Baru</button>
+                </div>
+
+                <p class="inline-action-error" id="step3-action-error" role="alert"></p>
+
+                <div class="confirm-pay-footer mobile-thumb-bar">
+                  <button type="button" class="btn-primary-cta btn-confirm-payment" id="btn-confirm-payment">
+                    <img src="assets/lock-pay.svg" alt="" class="lock-pay-svg">
+                    <span>Konfirmasi Pembayaran &bull; <span class="js-pay-total-text">Rp22.500</span></span>
+                  </button>
+                  <p class="pay-guarantee-text">Setelah konfirmasi, E-Ticket digital langsung diterbitkan dan tersimpan otomatis di menu <strong>Tiket Saya</strong>.</p>
+                </div>
+              </div>
+
+              <aside class="checkout-side-card" id="step3-summary-sidebar">
+                <!-- Populated dynamically by JS -->
+              </aside>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+
+      <!-- ====================================================================
+           VIEW 2: JADWAL & RUTE LENGKAP
+           ==================================================================== -->
+      <section class="page-view" id="view-rute" aria-label="Jadwal dan Rute Lengkap Bandros">
+        <div class="subpage-hero">
+          <div class="container">
+            <span class="hero-pill">INFORMASI OPERASIONAL RESMI</span>
+            <h1>Jadwal Operasional &amp; Peta Rute Bandros</h1>
+            <p>Kenali jam operasional reguler, jadwal Bandros Malam akhir pekan, serta daftar rute wisata Bandros dari Halte Alun-Alun Bandung.</p>
+          </div>
+        </div>
+
+        <div class="container subpage-body">
+          <!-- Operational Hours Weekday vs Weekend -->
+          <div class="ops-hours-grid">
+            <div class="ops-card">
+              <div class="ops-card-badge weekday">HARI KERJA (SENIN – JUMAT)</div>
+              <h3>08.00 – 16.00 WIB</h3>
+              <p>Keberangkatan setiap 1 jam sekali dari Halte Alun-Alun Bandung. Keberangkatan sesi terakhir pukul <strong>16.00 WIB</strong>.</p>
+              <ul class="ops-bullets">
+                <li>Durasi keliling: &plusmn; 45 menit per putaran</li>
+                <li>Kapasitas armada: 20 penumpang / bus</li>
+                <li>Didampingi pemandu wisata (Tour Guide)</li>
+              </ul>
+            </div>
+
+            <div class="ops-card">
+              <div class="ops-card-badge weekend">AKHIR PEKAN (SABTU – MINGGU &amp; LIBUR)</div>
+              <h3>08.00 – 19.00 WIB</h3>
+              <p>Selain jadwal reguler siang hari, tersedia layanan khusus <strong>Bandros Malam</strong> pada sesi pukul <strong>17.00, 18.00, dan 19.00 WIB</strong> dengan pencahayaan malam Kota Bandung &amp; Braga.</p>
+              <ul class="ops-bullets">
+                <li>Sesi reguler: 08.00 – 16.00 WIB</li>
+                <li>Sesi Bandros Malam: 17.00 – 19.00 WIB (Pusat Kota &amp; Braga)</li>
+                <li>Disarankan pesan lebih awal karena kuota cepat penuh</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dishub-note-banner">
+            <strong>Catatan Operasional Dishub Kota Bandung:</strong>
+            <span>Untuk saat ini seluruh keberangkatan dilayani dari Halte Alun-Alun Bandung. Armada bus yang beroperasi di lapangan mengikuti penjadwalan resmi UPT Angkutan Kota Bandung.</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           VIEW 3: TIKET SAYA (E-Ticket & Riwayat localStorage)
+           ==================================================================== -->
+      <section class="page-view" id="view-tiket" aria-label="Tiket Saya dan Riwayat Pemesanan">
+        <div class="subpage-hero">
+          <div class="container">
+            <span class="hero-pill">E-TICKET DIGITAL</span>
+            <h1>Tiket Saya &amp; Riwayat Transaksi</h1>
+            <p>Seluruh tiket Anda tersimpan otomatis di perangkat ini. Tunjukkan QR Code kepada petugas halte saat keberangkatan.</p>
+          </div>
+        </div>
+
+        <div class="container subpage-body">
+          <div class="tickets-toolbar">
+            <div class="ticket-status-tabs segmented-control" id="ticket-status-tabs" role="tablist" aria-label="Filter Status Tiket" style="--tab-count: 3; --active-idx: 0;">
+              <span class="tab-slider-bg" aria-hidden="true"></span>
+              <button type="button" class="status-tab segmented-btn active" role="tab" aria-selected="true" data-ticket-filter="all" data-idx="0">Semua Tiket</button>
+              <button type="button" class="status-tab segmented-btn" role="tab" aria-selected="false" data-ticket-filter="aktif" data-idx="1">Aktif / Lunas</button>
+              <button type="button" class="status-tab segmented-btn" role="tab" aria-selected="false" data-ticket-filter="dibatalkan" data-idx="2">Dibatalkan</button>
+            </div>
+            <button type="button" class="btn-primary-cta btn-new-ticket" id="btn-ticket-book-new">+ Pesan Tiket Baru</button>
+          </div>
+
+          <div class="my-tickets-grid" id="my-tickets-list"></div>
+        </div>
+      </section>
+
+
+      <!-- ====================================================================
+           VIEW 4: PROMO & TARIF RESMI
+           ==================================================================== -->
+      <section class="page-view" id="view-promo" aria-label="Tarif Resmi dan Promo Bandros">
+        <div class="subpage-hero">
+          <div class="container">
+            <span class="hero-pill">TARIF &amp; PENAWARAN</span>
+            <h1>Tarif Resmi &amp; Informasi Perjalanan Bandros</h1>
+            <p>Informasi harga tiket resmi Pemerintah Kota Bandung, ketentuan penumpang, serta panduan naik bus Bandros.</p>
+          </div>
+        </div>
+
+        <div class="container subpage-body">
+          <!-- Official Tariffs -->
+          <h2 class="section-title mb-md">Daftar Tarif Resmi Bandros</h2>
+          <div class="tariff-grid">
+            <div class="tariff-card featured">
+              <span class="tariff-tag">REGULER</span>
+              <h3>Single Trip (1 Rute)</h3>
+              <div class="tariff-price">Rp20.000 <span>/ penumpang</span></div>
+              <p>Berlaku untuk 1 kali perjalanan keliling rute wisata Bandros (&plusmn; 45 menit) mulai dari Halte Alun-Alun Bandung hingga kembali.</p>
+              <button type="button" class="btn-primary-cta btn-tariff-select" data-select-type="single">Pesan Single Trip</button>
+            </div>
+
+            <div class="tariff-card">
+              <span class="tariff-tag muted">KETENTUAN KHUSUS</span>
+              <h3>Anak &lt; 3 Tahun &amp; VIP</h3>
+              <div class="tariff-price">Gratis <span>(Balita dipangku)</span></div>
+              <p>Anak di bawah 3 tahun tidak dikenakan tiket selama duduk di pangkuan orang tua. Untuk tamu VIP/kedinasan tersedia armada khusus melalui reservasi UPT.</p>
+              <button type="button" class="btn-outlined btn-tariff-select" data-goto-rute="true">Lihat Rute &amp; Jadwal</button>
+            </div>
+          </div>
+
+          <!-- Active Promo Vouchers (Hidden while coupon UI is disabled; logic preserved) -->
+          <div id="promo-vouchers-section" style="display: none;">
+            <h2 class="section-title mb-md">Kode Promo Aktif</h2>
+            <div class="promo-cards-grid" id="promo-vouchers-grid"></div>
+          </div>
+
+          <!-- Interactive FAQ -->
+          <h2 class="section-title mb-md">Pertanyaan Umum (FAQ)</h2>
+          <div class="faq-list" id="faq-list">
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Di mana titik naik utama bus Bandros?</span>
+                <span class="faq-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>Untuk saat ini titik keberangkatan yang tersedia berada di <strong>Halte Alun-Alun Bandung</strong> (seberang Pendopo Wali Kota / Jl. Dalem Kaum).</p>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Apakah kursi di Bandros menggunakan nomor kursi tertentu?</span>
+                <span class="faq-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>Tidak. Bandros menggunakan sistem <strong>kuota per jam keberangkatan</strong> (maksimal 20 penumpang per unit). Penumpang dapat memilih posisi duduk bebas saat boarding di halte sesuai urutan kedatangan.</p>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Apakah Bandros tetap beroperasi saat hujan?</span>
+                <span class="faq-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>Ya, bus Bandros dilengkapi atap pelindung dan tirai plastik transparan pada sisi jendela terbuka yang dapat diturunkan saat hujan turun sehingga perjalanan tetap nyaman.</p>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-question" aria-expanded="false">
+                <span>Bisakah saya membatalkan tiket yang sudah dibayar?</span>
+                <span class="faq-chevron" aria-hidden="true">+</span>
+              </button>
+              <div class="faq-answer">
+                <div class="faq-answer-inner">
+                  <p>Bisa. Buka menu <strong>Tiket Saya</strong>, pilih tiket berstatus Aktif, lalu tekan tombol <strong>Batalkan</strong>. Kuota kursi akan otomatis dikembalikan ke jadwal terkait.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================================
+         MOBILE STICKY BOTTOM NAVIGATION BAR
+         ======================================================================== -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="bottom-nav-item active" data-nav-view="beranda">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav-view="rute">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 6.9 8 11.7z"/></svg>
+        <span>Jadwal &amp; Rute</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav-view="tiket">
+        <div class="bottom-nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+          <span class="bottom-nav-badge" id="mobile-ticket-badge">0</span>
+        </div>
+        <span>Tiket Saya</span>
+      </button>
+      <button type="button" class="bottom-nav-item" data-nav-view="promo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>Tarif</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==========================================================================
+       MODALS: E-TICKET DIGITAL & CANCEL CONFIRMATION
+       ========================================================================== -->
+  <!-- E-Ticket Boarding Pass Modal -->
+  <div class="modal-backdrop" id="eticket-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="eticket-modal-title">
+    <div class="modal-dialog eticket-dialog">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h3 id="eticket-modal-title">E-Ticket Digital Bandros</h3>
+        <button type="button" class="btn-text modal-close-btn" id="btn-close-eticket" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="eticket-modal-body">
+        <!-- Populated dynamically with boarding pass, QR code & actions -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Cancel Confirmation Modal -->
+  <div class="modal-backdrop" id="cancel-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cancel-modal-title">
+    <div class="modal-dialog cancel-dialog">
+      <div class="modal-sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h3 id="cancel-modal-title">Konfirmasi Pembatalan Tiket</h3>
+        <button type="button" class="btn-text modal-close-btn" id="btn-close-cancel" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="cancel-desc">Apakah Anda yakin ingin membatalkan tiket <strong id="cancel-booking-code">BDRS-0000</strong>? Kuota kursi akan otomatis dikembalikan ke jadwal keberangkatan.</p>
+        <div class="cancel-actions">
+          <button type="button" class="btn-outlined" id="btn-cancel-abort">Kembali</button>
+          <button type="button" class="btn-primary-cta btn-danger-fill" id="btn-cancel-confirm">Ya, Batalkan Tiket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast-notif" role="status" aria-live="polite" aria-hidden="true">
+    <span id="toast-msg">Notifikasi</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

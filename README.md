@@ -1,56 +1,35 @@
-# Bandros (Bandung Tour On Bus) - Multi-Step Web App
+# Bandros (Bandung Tour On Bus) — Sistem Pemesanan Tiket Bus Wisata
 
-Aplikasi web tiket online Bandros yang memisahkan secara jelas antara **Tahap Pemesanan (Langkah 1)** dan **Tahap Pembayaran (Langkah 2)**, baik untuk tampilan **Desktop** maupun **Mobile**.
+Aplikasi web pemesanan tiket resmi **Bandros (Bandung Tour on Bus)** Kota Bandung dengan alur booking transportasi modern (pencarian jadwal & kuota real-time → form data pemesan → simulasi pembayaran → E-Ticket digital dengan QR Code & penyimpanan `localStorage`).
 
----
+## Fitur Utama
 
-## 🔀 Pemisahan Alur: Pemesanan vs Pembayaran
+1. **Data Operasional Resmi Bandros Kota Bandung**
+   - **Jam Operasional:** Hari Kerja (Senin–Jumat) `08.00 – 16.00 WIB` dan Akhir Pekan (Sabtu–Minggu) `08.00 – 19.00 WIB` termasuk sesi **Bandros Malam**.
+   - **5 Koridor Warna & Rute Tematik:** Bandros Kuning, Biru, Hijau, Pink, dan Ungu beserta linimasa halte & landmark wisata.
+   - **3 Titik Keberangkatan Utama:** Alun-Alun Bandung, Jl. Diponegoro (Museum Geologi / Gasibu), dan Kawasan Braga.
+   - **Tarif Resmi:** Single Trip (`Rp20.000`) dan Multi Trip Terusan (`Rp40.000`).
 
-### 1. Tahap 1: Pemesanan Tiket (`#desktop-step-pemesanan` / `#screen-jadwal`)
-- **Fokus Pengguna**: Memilih rute wisata, mengecek tanggal keberangkatan, dan memilih jam bus Bandros.
-- **Komponen Utama**:
-  - Stepper indicator: `[1] Pemesanan Tiket (Aktif)` ── `[2] Pembayaran`
-  - Hero banner & badge kategori wisata
-  - Banner promo tiket
-  - Pemilihan tanggal (26 Nov – 30 Nov)
-  - Pencarian & filter jam keberangkatan
-  - Kartu pilihan bus (07.00 vs 08.30) dengan status terpilih interaktif
-  - **Bilah Aksi Pemesanan**: Menampilkan rincian tiket terpilih dan tombol utama **"Lanjut ke Pembayaran ➔"** (*Desktop*) atau **"PILIH BUS (LANJUT KE PEMBAYARAN)"** (*Mobile*).
+2. **Sistem Kuota per Jam (Tanpa Denah Kursi)**
+   - Kapasitas `20 kursi` per bus per sesi keberangkatan.
+   - Filter berdasarkan Tanggal, Halte Keberangkatan, Koridor Warna, Sesi Waktu (`Pagi`, `Siang`, `Sore/Malam`), Pencarian teks, dan Urutan.
+   - Sisa kuota berkurang otomatis saat tiket dibayar dan kembali saat tiket dibatalkan.
 
----
+3. **Alur Transaksi Lengkap & Validasi**
+   - **Langkah 1 (Pilih Jadwal & Promo):** Kalkulasi otomatis jumlah penumpang, tipe tiket, serta validasi kode promo (`BANDROS10`, `WISATABDG`, `AKHIRPEKAN`).
+   - **Langkah 2 (Data Pemesan):** Validasi Nama Lengkap, Nomor WhatsApp/HP Indonesia, dan Email.
+   - **Langkah 3 (Simulasi Pembayaran):** Pilihan metode **QRIS**, **E-Wallet (GoPay / OVO / DANA)**, dan **Transfer Virtual Account (BCA / Mandiri / BNI / BRI)** lengkap dengan batas waktu bayar dan salin kode pembayaran.
 
-### 2. Tahap 2: Pembayaran Tiket (`#desktop-step-pembayaran` / `#screen-pembayaran`)
-- **Fokus Pengguna**: Memeriksa ringkasan pesanan, batas waktu pembayaran, dan menyelesaikan transaksi.
-- **Komponen Utama**:
-  - Stepper indicator: `[1] Pemesanan (Selesai ✓)` ── `[2] Pembayaran (Aktif)`
-  - Tombol **"← Kembali Ubah Jadwal"** untuk kembali ke Tahap 1 kapan saja tanpa kehilangan data
-  - **Timer Hitung Mundur (Countdown)**: Waktu pembayaran aktif (*06 : 55*)
-  - **E-Tiket Berlubang (Perforated Ticket)**: Kartu rute dengan efek gerigi sobekan tiket asli sesuai desain Figma
-  - **Rincian Pembayaran**: Harga tiket (Rp20.000) + Biaya layanan (Rp4.000) = **Total Rp24.000**
-  - **Pilihan Metode**: QRIS (scan barcode terpadu) vs DANA (e-wallet)
-  - Tombol **"BAYAR SEKARANG"**: Membuka simulasi pop-up scan QRIS / DANA dan e-tiket tanda terima berhasil
+4. **E-Ticket Digital & `localStorage`**
+   - Penerbitan E-Ticket dengan Kode Booking unik dan QR Code SVG deterministik.
+   - Halaman **Tiket Saya** menyimpan seluruh riwayat tiket di `localStorage`, dilengkapi fitur **Lihat E-Ticket**, **Unduh PNG**, dan **Batalkan Tiket**.
 
----
+5. **Desain Responsif (Desktop & Mobile)**
+   - **Desktop:** Navbar atas, workspace 2 kolom (daftar jadwal + ringkasan pesanan sticky).
+   - **Mobile:** Kartu bertumpuk vertikal, tombol ramah jempol, dan navigasi bawah sticky, serta tombol pratinjau Desktop/Mobile di navbar.
 
-## 🖥️📱 Perbedaan Desktop vs Mobile
-- **Desktop**: Tampilan lebar yang lega dengan Stepper Bar di atas, bilah aksi booking bawah yang lebar, dan tata letak pembayaran 2 kolom (Kiri: Tiket & Rincian; Kanan: Metode Bayar & Tombol Bayar).
-- **Mobile**: Tampilan berbingkai smartphone 390px 1:1 sesuai spesifikasi frame Figma dengan navigasi layar penuh bertahap.
-- Terdapat tombol **Switcher** di kanan atas untuk berpindah pratinjau antara **Tampilan Desktop** dan **Tampilan Mobile**.
-
----
-
-## 📁 Struktur Berkas
-```
-c:\File DaO\WebDev\Bandros\
-├── index.html            # Markup semantik multi-step (Pemesanan & Pembayaran)
-├── styles.css            # Styling responsif, tema warna Figma, efek sobekan tiket
-├── app.js                # State terpusat, navigasi multi-step, timer, modal bayar
-├── assets/               # 19 aset vektor SVG resmi Figma
-└── README.md
-```
-
-## 🚀 Cara Menjalankan
-Buka berkas `index.html` langsung di browser Anda, atau gunakan server lokal:
+## Menjalankan Aplikasi
+Buka `index.html` langsung di browser, atau jalankan server lokal:
 ```powershell
 python -m http.server 8000
 ```
